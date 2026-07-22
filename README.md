@@ -42,6 +42,10 @@ Do not initialize nested Git repositories. If a project later needs its own repo
 
 Every submitted project must use or integrate with SigNoz. Judging emphasizes impact, creativity, technical excellence, use of SigNoz, user experience, and presentation quality.
 
+## Product direction
+
+Read the current [product concept](docs/product-concept.md): an AI reliability platform built on SigNoz that moves incidents from telemetry to investigated, documented, review-ready code fixes.
+
 ## Status
 
 Ideation and setup in progress.
