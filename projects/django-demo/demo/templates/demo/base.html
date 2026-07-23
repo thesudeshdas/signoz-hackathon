@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pulse Market, an observable Django workload for the Agents of SigNoz hackathon.">
+  <title>{% block title %}Pulse Market{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'demo/styles.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="{% url 'demo:catalog' %}"><span class="brand-mark">P</span> Pulse Market</a>
+      <nav aria-label="Primary navigation">
+        <a class="nav-link {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}" href="{% url 'demo:catalog' %}">Shop</a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'order-list' or request.resolver_match.url_name == 'order-detail' %}active{% endif %}" href="{% url 'demo:order-list' %}">Orders</a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'scenario-console' %}active{% endif %}" href="{% url 'demo:scenario-console' %}">Demo console</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="cart-button" href="{% url 'demo:catalog' %}?cart=open">Cart <span class="cart-count">{{ nav_cart_count }}</span></a>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="message-stack shell" aria-live="polite">
+      {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Pulse Market / observable Django demo</span>
+      <a href="{% url 'demo:health' %}">Health JSON ↗</a>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

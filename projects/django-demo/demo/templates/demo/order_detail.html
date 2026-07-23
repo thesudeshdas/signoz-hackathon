@@ -1,0 +1,20 @@
+{% extends "demo/base.html" %}
+{% block title %}{{ order.number }} · Pulse Market{% endblock %}
+
+{% block content %}
+<section class="shell order-confirmation">
+  <div class="success-mark">✓</div>
+  <div class="kicker">Order confirmed / traceable</div>
+  <h1>{{ order.number }}</h1>
+  <p class="confirmation-copy">Thanks, {{ order.delivery_name }}. The full checkout path is now available to observe.</p>
+
+  <div class="receipt">
+    <div class="receipt-head"><span>Receipt</span><span>{{ order.created_at|date:"M d, Y · H:i" }} UTC</span></div>
+    {% for item in order.items.all %}
+      <div class="receipt-line"><div><strong>{{ item.product_name }}</strong><small>{{ item.quantity }} × ${{ item.unit_price }}</small></div><span>${{ item.line_total }}</span></div>
+    {% endfor %}
+    <div class="receipt-total"><span>Total</span><strong>${{ order.total_amount }}</strong></div>
+  </div>
+  <div class="confirmation-actions"><a class="primary-action" href="{% url 'demo:catalog' %}">Continue shopping</a><a href="{% url 'demo:order-list' %}">View all orders →</a></div>
+</section>
+{% endblock %}

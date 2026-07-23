@@ -1,0 +1,39 @@
+{% extends "demo/base.html" %}
+{% block title %}Checkout · Pulse Market{% endblock %}
+
+{% block content %}
+<section class="shell form-page">
+  <div class="page-heading">
+    <div class="kicker">Secure demo checkout / {{ request.demo_run_id|slice:":8" }}</div>
+    <h1>Complete the<br><em>request path.</em></h1>
+  </div>
+
+  <div class="checkout-grid">
+    <form class="checkout-card" method="post">
+      {% csrf_token %}
+      {{ form.idempotency_key }}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="field">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.delivery_name.id_for_label }}">Delivery name</label>
+        {{ form.delivery_name }}
+        {{ form.delivery_name.errors }}
+      </div>
+      <div class="checkout-note"><span>Demo payment</span><p>No real card is charged. A local payment boundary creates useful telemetry without external credentials.</p></div>
+      <button class="primary-action" type="submit">Place demo order →</button>
+    </form>
+
+    <aside class="order-summary">
+      <div class="summary-heading"><span>Order summary</span><span>{{ nav_cart_count }} items</span></div>
+      {% for line in cart_lines %}
+        <div class="summary-line"><div><strong>{{ line.product.name }}</strong><small>Qty {{ line.quantity }}</small></div><span>${{ line.line_total }}</span></div>
+      {% endfor %}
+      <div class="summary-total"><span>Total</span><strong>${{ cart_total }}</strong></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

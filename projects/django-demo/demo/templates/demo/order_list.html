@@ -1,0 +1,19 @@
+{% extends "demo/base.html" %}
+{% block title %}Orders · Pulse Market{% endblock %}
+
+{% block content %}
+<section class="shell orders-page">
+  <div class="kicker">Session-scoped customer record</div>
+  <h1>Order history</h1>
+  {% for order in orders %}
+    <a class="order-card" href="{{ order.get_absolute_url }}">
+      <div class="order-id">#{{ order.number }}</div>
+      <div><strong>{% for item in order.items.all %}{{ item.product_name }}{% if not forloop.last %} + {% endif %}{% endfor %}</strong><p>Placed {{ order.created_at|date:"F j, Y" }} · ${{ order.total_amount }}</p></div>
+      <div>{{ order.items.count }} item{{ order.items.count|pluralize }}</div>
+      <span class="order-status">{{ order.get_status_display }}</span>
+    </a>
+  {% empty %}
+    <div class="empty-state"><h3>No orders in this session</h3><p>Complete a checkout and the order will appear here.</p><a href="{% url 'demo:catalog' %}">Browse the collection →</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

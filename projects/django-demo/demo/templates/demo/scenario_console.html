@@ -1,0 +1,37 @@
+{% extends "demo/base.html" %}
+{% block title %}Demo console · Pulse Market{% endblock %}
+
+{% block content %}
+<section class="shell console-page">
+  <div class="kicker">Restricted to demo operators</div>
+  <h1>Scenario console</h1>
+  <div class="console-grid">
+    <div class="console-copy">
+      <span class="scenario-code">Control plane</span>
+      <h2>Break it.<br>Observe it.<br>Reset it.</h2>
+      <p>Arming a scenario changes one deterministic request path. Data reset stays inside Django; source reset stays outside it.</p>
+      <div class="operator-hint">Local default key: <code>local-demo-key</code><br>Override it with <code>DEMO_OPERATOR_KEY</code>.</div>
+    </div>
+    <div class="console-panel">
+      {% for scenario in scenarios %}
+        <form class="console-line" method="post" action="{% url 'demo:scenario-toggle' scenario.scenario_id %}">
+          {% csrf_token %}
+          <span>{{ scenario.scenario_id }}</span>
+          <div><strong>{{ scenario.title }}</strong><small>{{ scenario.signal }} · triggered {{ scenario.trigger_count }} time{{ scenario.trigger_count|pluralize }}</small></div>
+          <label class="operator-key"><span class="sr-only">Operator key</span><input name="operator_key" type="password" placeholder="Operator key" required></label>
+          <button class="console-action {% if scenario.is_armed %}danger{% endif %}" type="submit">{% if scenario.is_armed %}Disarm{% else %}Arm{% endif %}</button>
+        </form>
+      {% empty %}
+        <div class="console-empty">Run the reset command to initialize scenarios.</div>
+      {% endfor %}
+      <form class="console-line reset-line" method="post" action="{% url 'demo:demo-reset' %}">
+        {% csrf_token %}
+        <span>RESET</span>
+        <div><strong>Restore application data</strong><small>Reseeds products, clears orders, and disarms scenarios.</small></div>
+        <label class="operator-key"><span class="sr-only">Operator key</span><input name="operator_key" type="password" placeholder="Operator key" required></label>
+        <button class="console-action" type="submit">Reset data</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

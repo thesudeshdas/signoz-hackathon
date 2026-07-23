@@ -1,0 +1,10 @@
+{% extends "demo/base.html" %}
+{% block title %}Signal captured · Pulse Market{% endblock %}
+{% block content %}
+<section class="shell error-page">
+  <div class="kicker">HTTP 500 / signal captured</div>
+  <h1>The request<br><em>broke loudly.</em></h1>
+  <p>The failure was allowed to reach Django so OpenTelemetry can record the exception and SigNoz can surface the evidence.</p>
+  <a class="primary-action" href="{% url 'demo:catalog' %}">Return to the storefront</a>
+</section>
+{% endblock %}
