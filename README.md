@@ -48,4 +48,8 @@ Read the current [product concept](docs/product-concept.md): an AI reliability p
 
 ## Status
 
-Ideation and setup in progress.
+The first working project is [Pulse Market](projects/django-demo/), a full-stack
+Django demo with reproducible commerce flows, OpenTelemetry dependencies,
+operator-controlled failure scenarios, and deterministic data reset. The product
+platform, SigNoz MCP agent, pull-request workflow, and deployment automation are
+still in design.

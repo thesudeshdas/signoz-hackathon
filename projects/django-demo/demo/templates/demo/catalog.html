@@ -1,0 +1,97 @@
+{% extends "demo/base.html" %}
+
+{% block content %}
+  <section class="shell hero">
+    <div class="hero-copy">
+      <div class="kicker"><span class="live-dot"></span> All systems nominal</div>
+      <h1>Useful goods.<br><em>Visible systems.</em></h1>
+      <p>A tiny storefront built to make every request, query, checkout, and failure understandable from browser to database.</p>
+    </div>
+    <aside class="hero-meter">
+      <div class="meter-top">Live request volume / illustrative</div>
+      <div class="meter-visual" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="meter-bottom">Service: django-demo · run {{ request.demo_run_id|slice:":8" }}</div>
+    </aside>
+  </section>
+
+  <section class="shell">
+    <div class="section-head">
+      <h2>The observed collection</h2>
+      <p>Seeded products make every demo repeatable. Add something to the cart and follow the request path.</p>
+    </div>
+
+    {% if products %}
+      <div class="products">
+        {% for product in products %}
+          <article class="product">
+            <div class="product-art art-{{ product.art_class }}"><span class="art-label">{{ product.category.name }}</span></div>
+            <div class="product-body">
+              <div class="product-meta"><span>{{ product.category.name }}</span><span>Stock {{ product.stock }}</span></div>
+              <h3>{{ product.name }}</h3>
+              <p>{{ product.description }}</p>
+              <div class="product-price">${{ product.price }}</div>
+              <form method="post" action="{% url 'demo:cart-add' product.slug %}">
+                {% csrf_token %}
+                <button class="add" type="submit" {% if product.stock == 0 %}disabled{% endif %}>
+                  {% if product.stock == 0 %}Out of stock{% else %}Add to cart{% endif %}
+                </button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><h3>No seed data yet</h3><p>Run <code>uv run python manage.py reset_demo</code> to populate the storefront.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="shell scenario-strip">
+    <div class="scenario-intro">
+      <span>Operator layer</span>
+      <h2>Demo console</h2>
+      <p>Scenarios are controlled fixtures, isolated from the ordinary shopping path.</p>
+      <a href="{% url 'demo:scenario-console' %}">Open controls →</a>
+    </div>
+    <div class="scenario-list">
+      {% for scenario in scenarios %}
+        <div class="scenario {% if scenario.is_armed %}armed{% endif %}">
+          <div class="scenario-code">{{ scenario.scenario_id }}</div>
+          <div><strong>{{ scenario.title }}</strong><small>{{ scenario.signal }}</small></div>
+          <span class="toggle" aria-label="{% if scenario.is_armed %}Armed{% else %}Disarmed{% endif %}"></span>
+        </div>
+      {% empty %}
+        <div class="scenario"><div><strong>Scenarios not seeded</strong><small>Reset the demo to initialize them.</small></div></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="scrim {% if cart_open %}open{% endif %}" id="scrim"></div>
+  <aside class="drawer {% if cart_open %}open{% endif %}" id="drawer" aria-label="Shopping cart" aria-hidden="{% if cart_open %}false{% else %}true{% endif %}">
+    <div class="drawer-head"><h2>Your cart</h2><a class="close" href="{% url 'demo:catalog' %}" aria-label="Close cart">×</a></div>
+    {% if cart_lines %}
+      {% for line in cart_lines %}
+        <div class="cart-item">
+          <div class="cart-thumb art-{{ line.product.art_class }}"></div>
+          <div><strong>{{ line.product.name }}</strong><small>{{ line.quantity }} × ${{ line.product.price }}</small></div>
+          <form method="post" action="{% url 'demo:cart-remove' line.product.slug %}">
+            {% csrf_token %}<button class="remove" type="submit" aria-label="Remove {{ line.product.name }}">×</button>
+          </form>
+        </div>
+      {% endfor %}
+      <div class="cart-total"><span>Total</span><span>${{ cart_total }}</span></div>
+      <a class="checkout-button" href="{% url 'demo:checkout' %}">Continue to checkout →</a>
+    {% else %}
+      <div class="empty">Your request path starts here.<br>Add a product to the cart.</div>
+    {% endif %}
+  </aside>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const drawer = document.querySelector('#drawer');
+  const scrim = document.querySelector('#scrim');
+  if (scrim) {
+    scrim.addEventListener('click', () => window.location.href = "{% url 'demo:catalog' %}");
+  }
+</script>
+{% endblock %}

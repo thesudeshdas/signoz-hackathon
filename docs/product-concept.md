@@ -159,7 +159,7 @@ Inside this hackathon monorepo, each codebase will live under `projects/` as a s
 
 - product name
 - selected hackathon track
-- exact issue scenarios in the demo application
+- additional issue scenarios beyond the selected `DJ-001` through `DJ-004` set
 - dashboard technology stack
 - SigNoz integration path and data-access boundaries
 - agent orchestration architecture
